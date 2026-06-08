@@ -102,9 +102,8 @@ public class UserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impleme
         for (SysUser user : users) {
             user.setPassword(null);
             user.setSalt(null);
-            List<String> roles = userMapper.findRolesByUserId(user.getId());
-            List<String> permissions = userMapper.findPermissionsByUserId(user.getId());
-            user.setPermissions(permissions);
+            user.setRoles(userMapper.findRoleListByUserId(user.getId()));
+            user.setPermissions(userMapper.findPermissionsByUserId(user.getId()));
         }
         return users;
     }
@@ -146,6 +145,8 @@ public class UserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impleme
 
         user.setPassword(null);
         user.setSalt(null);
+        user.setRoles(userMapper.findRoleListByUserId(user.getId()));
+        user.setPermissions(userMapper.findPermissionsByUserId(user.getId()));
         return user;
     }
 
@@ -178,6 +179,8 @@ public class UserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impleme
 
         user.setPassword(null);
         user.setSalt(null);
+        user.setRoles(userMapper.findRoleListByUserId(id));
+        user.setPermissions(userMapper.findPermissionsByUserId(id));
         return user;
     }
 

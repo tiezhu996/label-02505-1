@@ -1,6 +1,7 @@
 package com.lab.auth.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.lab.auth.entity.SysRole;
 import com.lab.auth.entity.SysUser;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -13,6 +14,11 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
 
     @Select("SELECT * FROM sys_user WHERE username = #{username}")
     SysUser findByUsername(@Param("username") String username);
+
+    @Select("SELECT r.id, r.role_name, r.role_desc, r.create_time FROM sys_role r " +
+            "INNER JOIN sys_user_role ur ON r.id = ur.role_id " +
+            "WHERE ur.user_id = #{userId}")
+    List<SysRole> findRoleListByUserId(@Param("userId") Long userId);
 
     @Select("SELECT r.role_name FROM sys_role r " +
             "INNER JOIN sys_user_role ur ON r.id = ur.role_id " +
