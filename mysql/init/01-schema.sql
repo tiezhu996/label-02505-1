@@ -84,28 +84,52 @@ CREATE TABLE `sys_role_permission` (
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- =====================================================
+-- 6. 操作日志表
+-- =====================================================
+DROP TABLE IF EXISTS `audit_log`;
+CREATE TABLE `audit_log` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '日志ID',
+    `username` VARCHAR(50) NOT NULL COMMENT '操作人用户名',
+    `operation` VARCHAR(50) NOT NULL COMMENT '操作类型',
+    `target` VARCHAR(100) DEFAULT NULL COMMENT '操作对象',
+    `detail` VARCHAR(500) DEFAULT NULL COMMENT '操作详情',
+    `ip` VARCHAR(50) DEFAULT NULL COMMENT '操作IP',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_username` (`username`),
+    KEY `idx_operation` (`operation`),
+    KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='操作日志表';
+
+-- =====================================================
 -- 初始数据
 -- =====================================================
 
 -- 插入角色
 INSERT INTO `sys_role` (`id`, `role_name`, `role_desc`) VALUES
 (1, 'ADMIN', '管理员'),
-(2, 'USER', '普通用户');
+(2, 'USER', '普通用户'),
+(3, 'AUDITOR', '审计员');
 
 -- 插入权限
 INSERT INTO `sys_permission` (`id`, `perm_name`, `perm_desc`) VALUES
 (1, 'user:view', '查看用户'),
 (2, 'user:create', '创建用户'),
 (3, 'user:update', '更新用户'),
-(4, 'user:delete', '删除用户');
+(4, 'user:delete', '删除用户'),
+(5, 'audit:view', '查看操作日志');
 
 -- 管理员拥有所有权限
 INSERT INTO `sys_role_permission` (`role_id`, `perm_id`) VALUES
-(1, 1), (1, 2), (1, 3), (1, 4);
+(1, 1), (1, 2), (1, 3), (1, 4), (1, 5);
 
 -- 普通用户只有查看权限
 INSERT INTO `sys_role_permission` (`role_id`, `perm_id`) VALUES
 (2, 1);
+
+-- 审计员拥有查看用户和查看操作日志权限
+INSERT INTO `sys_role_permission` (`role_id`, `perm_id`) VALUES
+(3, 1), (3, 5);
 
 -- =====================================================
 -- 测试用户将由后端 DataInitializer 自动创建
