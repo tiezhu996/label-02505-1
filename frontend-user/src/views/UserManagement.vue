@@ -36,7 +36,7 @@
             <el-tag 
               v-for="role in getUserRoles(row)" 
               :key="role"
-              :type="role === 'ADMIN' ? 'danger' : 'primary'"
+              :type="getRoleTagType(role)"
               size="small"
               class="role-tag"
             >
@@ -132,6 +132,7 @@
           >
             <el-option label="管理员 (ADMIN)" :value="1" />
             <el-option label="普通用户 (USER)" :value="2" />
+            <el-option label="审计员 (AUDITOR)" :value="3" />
           </el-select>
         </el-form-item>
         
@@ -200,15 +201,19 @@ const formRules = {
   ]
 }
 
-// 获取用户角色（从permissions字段解析）
+// 获取用户角色（直接读取后端返回的 roles 字段）
 const getUserRoles = (row) => {
-  const perms = row.permissions || []
-  if (perms.includes('user:delete')) {
-    return ['ADMIN']
-  } else if (perms.includes('user:view')) {
-    return ['USER']
-  }
-  return ['USER']
+  const roles = row.roles || []
+  return roles
+    .map((r) => (typeof r === 'string' ? r : r.roleName))
+    .filter(Boolean)
+}
+
+// 角色标签样式
+const getRoleTagType = (role) => {
+  if (role === 'ADMIN') return 'danger'
+  if (role === 'AUDITOR') return 'warning'
+  return 'primary'
 }
 
 // 加载用户列表
@@ -240,13 +245,11 @@ const handleEdit = (row) => {
   userForm.nickname = row.nickname
   userForm.email = row.email
   userForm.status = row.status
-  // 根据权限设置角色
-  const perms = row.permissions || []
-  if (perms.includes('user:delete')) {
-    userForm.roleIds = [1]
-  } else if (perms.includes('user:view')) {
-    userForm.roleIds = [2]
-  }
+  // 根据 row.roles 回填角色 ID
+  const roleList = row.roles || []
+  userForm.roleIds = roleList
+    .map((r) => (typeof r === 'object' ? r.id : null))
+    .filter((id) => id != null)
   dialogVisible.value = true
 }
 

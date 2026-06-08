@@ -1,6 +1,7 @@
 package com.lab.auth.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.lab.auth.entity.SysRole;
 import com.lab.auth.entity.SysUser;
 import com.lab.auth.entity.SysUserRole;
 import com.lab.auth.mapper.SysUserMapper;
@@ -102,8 +103,9 @@ public class UserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impleme
         for (SysUser user : users) {
             user.setPassword(null);
             user.setSalt(null);
-            List<String> roles = userMapper.findRolesByUserId(user.getId());
+            List<SysRole> roles = userMapper.findRoleEntitiesByUserId(user.getId());
             List<String> permissions = userMapper.findPermissionsByUserId(user.getId());
+            user.setRoles(roles);
             user.setPermissions(permissions);
         }
         return users;

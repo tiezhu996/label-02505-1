@@ -1,6 +1,7 @@
 package com.lab.auth.controller;
 
 import com.lab.auth.entity.SysUser;
+import com.lab.auth.service.OperationLogService;
 import com.lab.auth.service.UserService;
 import com.lab.auth.util.Result;
 import jakarta.validation.Valid;
@@ -22,6 +23,9 @@ public class AuthController {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private OperationLogService logService;
+
     /**
      * 用户登录
      */
@@ -29,8 +33,14 @@ public class AuthController {
     public Result<Map<String, Object>> login(@Valid @RequestBody LoginRequest request) {
         try {
             Map<String, Object> result = userService.login(request.getUsername(), request.getPassword());
+            Object userObj = result.get("user");
+            if (userObj instanceof Map) {
+                Map<?, ?> u = (Map<?, ?>) userObj;
+                logService.record("LOGIN", "用户:" + u.get("username"), "登录成功");
+            }
             return Result.success("登录成功", result);
         } catch (RuntimeException e) {
+            logService.record("LOGIN_FAILED", "用户:" + request.getUsername(), e.getMessage());
             return Result.unauthorized(e.getMessage());
         }
     }
@@ -52,6 +62,8 @@ public class AuthController {
     @PostMapping("/logout")
     @RequiresAuthentication
     public Result<Void> logout() {
+        SysUser user = (SysUser) SecurityUtils.getSubject().getPrincipal();
+        logService.record("LOGOUT", "用户:" + (user != null ? user.getUsername() : ""), "登出成功");
         SecurityUtils.getSubject().logout();
         return Result.success("登出成功", null);
     }

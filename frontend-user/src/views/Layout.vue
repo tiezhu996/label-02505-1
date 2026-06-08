@@ -24,6 +24,14 @@
           <el-icon><User /></el-icon>
           <span>用户管理</span>
         </el-menu-item>
+
+        <el-menu-item 
+          v-if="userStore.hasPermission('log:view')"
+          index="/log"
+        >
+          <el-icon><Document /></el-icon>
+          <span>操作日志</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
 
@@ -70,7 +78,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { Lock, DataBoard, User, ArrowDown, UserFilled, SwitchButton } from '@element-plus/icons-vue'
+import { Lock, DataBoard, User, Document, ArrowDown, UserFilled, SwitchButton } from '@element-plus/icons-vue'
 import { useUserStore } from '../stores/user'
 
 const route = useRoute()
