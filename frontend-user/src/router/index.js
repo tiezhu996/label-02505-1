@@ -25,6 +25,12 @@ const routes = [
         name: 'UserManagement',
         component: () => import('../views/UserManagement.vue'),
         meta: { title: '用户管理', requiresAuth: true, permission: 'user:view' }
+      },
+      {
+        path: 'log',
+        name: 'AuditLog',
+        component: () => import('../views/AuditLog.vue'),
+        meta: { title: '操作日志', requiresAuth: true, permission: 'log:view' }
       }
     ]
   },

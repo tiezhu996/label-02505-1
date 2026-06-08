@@ -71,7 +71,7 @@
             <el-tag 
               v-for="role in userStore.roles" 
               :key="role"
-              :type="role === 'ADMIN' ? 'danger' : 'primary'"
+              :type="getRoleTagType(role)"
               class="role-tag"
             >
               {{ role }}
@@ -138,10 +138,16 @@ import { getUserList } from '../api/user'
 
 const userStore = useUserStore()
 
+const getRoleTagType = (role) => {
+  if (role === 'ADMIN') return 'danger'
+  if (role === 'AUDITOR') return 'warning'
+  return 'primary'
+}
+
 const stats = ref({
   userCount: 0,
-  roleCount: 2,
-  permissionCount: 4
+  roleCount: 3,
+  permissionCount: 5
 })
 
 onMounted(async () => {

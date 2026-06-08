@@ -36,6 +36,9 @@ public class SysUser {
     private List<SysRole> roles;
 
     @TableField(exist = false)
+    private List<String> roleNames;
+
+    @TableField(exist = false)
     private List<String> permissions;
 
     public Long getId() {
@@ -116,6 +119,14 @@ public class SysUser {
 
     public void setRoles(List<SysRole> roles) {
         this.roles = roles;
+    }
+
+    public List<String> getRoleNames() {
+        return roleNames;
+    }
+
+    public void setRoleNames(List<String> roleNames) {
+        this.roleNames = roleNames;
     }
 
     public List<String> getPermissions() {

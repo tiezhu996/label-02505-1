@@ -81,6 +81,25 @@ CREATE TABLE `sys_role_permission` (
     KEY `idx_perm_id` (`perm_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色权限关联表';
 
+-- =====================================================
+-- 6. 操作日志表
+-- =====================================================
+DROP TABLE IF EXISTS `sys_audit_log`;
+CREATE TABLE `sys_audit_log` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '日志ID',
+    `user_id` BIGINT DEFAULT NULL COMMENT '操作用户ID',
+    `username` VARCHAR(50) DEFAULT NULL COMMENT '操作用户名',
+    `action` VARCHAR(100) NOT NULL COMMENT '操作类型',
+    `target_type` VARCHAR(50) DEFAULT NULL COMMENT '目标类型',
+    `target_id` VARCHAR(100) DEFAULT NULL COMMENT '目标ID',
+    `detail` TEXT DEFAULT NULL COMMENT '操作详情',
+    `ip_address` VARCHAR(50) DEFAULT NULL COMMENT 'IP地址',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='操作日志表';
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- =====================================================
@@ -90,22 +109,28 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 插入角色
 INSERT INTO `sys_role` (`id`, `role_name`, `role_desc`) VALUES
 (1, 'ADMIN', '管理员'),
-(2, 'USER', '普通用户');
+(2, 'USER', '普通用户'),
+(3, 'AUDITOR', '审计员');
 
 -- 插入权限
 INSERT INTO `sys_permission` (`id`, `perm_name`, `perm_desc`) VALUES
 (1, 'user:view', '查看用户'),
 (2, 'user:create', '创建用户'),
 (3, 'user:update', '更新用户'),
-(4, 'user:delete', '删除用户');
+(4, 'user:delete', '删除用户'),
+(5, 'log:view', '查看操作日志');
 
 -- 管理员拥有所有权限
 INSERT INTO `sys_role_permission` (`role_id`, `perm_id`) VALUES
-(1, 1), (1, 2), (1, 3), (1, 4);
+(1, 1), (1, 2), (1, 3), (1, 4), (1, 5);
 
--- 普通用户只有查看权限
+-- 普通用户只有查看用户权限
 INSERT INTO `sys_role_permission` (`role_id`, `perm_id`) VALUES
 (2, 1);
+
+-- 审计员拥有查看用户和查看日志权限
+INSERT INTO `sys_role_permission` (`role_id`, `perm_id`) VALUES
+(3, 1), (3, 5);
 
 -- =====================================================
 -- 测试用户将由后端 DataInitializer 自动创建
