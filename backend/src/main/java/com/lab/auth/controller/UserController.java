@@ -1,6 +1,7 @@
 package com.lab.auth.controller;
 
 import com.lab.auth.entity.SysUser;
+import com.lab.auth.service.OperationLogService;
 import com.lab.auth.service.UserService;
 import com.lab.auth.util.Result;
 import jakarta.validation.Valid;
@@ -23,6 +24,9 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private OperationLogService logService;
 
     /**
      * 获取用户列表
@@ -48,6 +52,8 @@ public class UserController {
                     request.getEmail(),
                     request.getRoleIds()
             );
+            logService.record("USER_CREATE", "用户:" + user.getUsername(),
+                    "新增用户ID=" + user.getId());
             return Result.success("创建成功", user);
         } catch (RuntimeException e) {
             return Result.error(e.getMessage());
@@ -62,6 +68,8 @@ public class UserController {
     public Result<SysUser> updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
         try {
             SysUser user = userService.updateUser(id, request.getNickname(), request.getEmail(), request.getRoleIds(), request.getStatus());
+            logService.record("USER_UPDATE", "用户:" + user.getUsername(),
+                    "更新用户ID=" + id);
             return Result.success("更新成功", user);
         } catch (RuntimeException e) {
             return Result.error(e.getMessage());
@@ -76,7 +84,11 @@ public class UserController {
     @RequiresRoles("ADMIN")
     public Result<Void> deleteUser(@PathVariable Long id) {
         try {
+            SysUser target = userService.getById(id);
+            String targetName = target != null ? target.getUsername() : String.valueOf(id);
             userService.deleteUser(id);
+            logService.record("USER_DELETE", "用户:" + targetName,
+                    "删除用户ID=" + id);
             return Result.success("删除成功", null);
         } catch (RuntimeException e) {
             return Result.error(e.getMessage());
