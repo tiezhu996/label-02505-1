@@ -104,6 +104,7 @@ public class UserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impleme
             user.setSalt(null);
             List<String> roles = userMapper.findRolesByUserId(user.getId());
             List<String> permissions = userMapper.findPermissionsByUserId(user.getId());
+            user.setRoleNames(roles);
             user.setPermissions(permissions);
         }
         return users;

@@ -46,11 +46,18 @@ public class DataInitializer implements ApplicationRunner {
             createUser("user", "user123", "普通用户", "user@lab.com", 2L);
         }
 
+        // 初始化审计员用户
+        if (userMapper.findByUsername("auditor") == null) {
+            log.info("初始化审计员用户: auditor");
+            createUser("auditor", "auditor123", "审计员", "auditor@lab.com", 3L);
+        }
+
         log.info("测试用户初始化完成!");
         log.info("===========================================");
         log.info("  测试账号:");
         log.info("  管理员: admin / admin123");
         log.info("  普通用户: user / user123");
+        log.info("  审计员: auditor / auditor123");
         log.info("===========================================");
     }
 

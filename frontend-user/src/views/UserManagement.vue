@@ -34,9 +34,9 @@
         <el-table-column label="角色" min-width="120">
           <template #default="{ row }">
             <el-tag 
-              v-for="role in getUserRoles(row)" 
+              v-for="role in (row.roleNames || [])" 
               :key="role"
-              :type="role === 'ADMIN' ? 'danger' : 'primary'"
+              :type="getRoleTagType(role)"
               size="small"
               class="role-tag"
             >
@@ -132,6 +132,7 @@
           >
             <el-option label="管理员 (ADMIN)" :value="1" />
             <el-option label="普通用户 (USER)" :value="2" />
+            <el-option label="审计员 (AUDITOR)" :value="3" />
           </el-select>
         </el-form-item>
         
@@ -165,6 +166,12 @@ import { useUserStore } from '../stores/user'
 import { getUserList, createUser, updateUser, deleteUser } from '../api/user'
 
 const userStore = useUserStore()
+
+const ROLE_ID_MAP = {
+  'ADMIN': 1,
+  'USER': 2,
+  'AUDITOR': 3
+}
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -200,15 +207,11 @@ const formRules = {
   ]
 }
 
-// 获取用户角色（从permissions字段解析）
-const getUserRoles = (row) => {
-  const perms = row.permissions || []
-  if (perms.includes('user:delete')) {
-    return ['ADMIN']
-  } else if (perms.includes('user:view')) {
-    return ['USER']
-  }
-  return ['USER']
+// 获取角色标签类型
+const getRoleTagType = (role) => {
+  if (role === 'ADMIN') return 'danger'
+  if (role === 'AUDITOR') return 'warning'
+  return 'primary'
 }
 
 // 加载用户列表
@@ -240,13 +243,9 @@ const handleEdit = (row) => {
   userForm.nickname = row.nickname
   userForm.email = row.email
   userForm.status = row.status
-  // 根据权限设置角色
-  const perms = row.permissions || []
-  if (perms.includes('user:delete')) {
-    userForm.roleIds = [1]
-  } else if (perms.includes('user:view')) {
-    userForm.roleIds = [2]
-  }
+  // 根据真实角色设置表单值
+  const roleNames = row.roleNames || []
+  userForm.roleIds = roleNames.map(r => ROLE_ID_MAP[r]).filter(id => id !== undefined)
   dialogVisible.value = true
 }
 
