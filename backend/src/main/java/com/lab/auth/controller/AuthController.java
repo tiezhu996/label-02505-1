@@ -1,8 +1,10 @@
 package com.lab.auth.controller;
 
 import com.lab.auth.entity.SysUser;
+import com.lab.auth.service.AuditLogService;
 import com.lab.auth.service.UserService;
 import com.lab.auth.util.Result;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -22,13 +24,28 @@ public class AuthController {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
+    private String getIp(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("X-Real-IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getRemoteAddr();
+        }
+        return ip;
+    }
+
     /**
      * 用户登录
      */
     @PostMapping("/login")
-    public Result<Map<String, Object>> login(@Valid @RequestBody LoginRequest request) {
+    public Result<Map<String, Object>> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         try {
             Map<String, Object> result = userService.login(request.getUsername(), request.getPassword());
+            auditLogService.log(request.getUsername(), "auth:login", request.getUsername(), "用户登录", getIp(httpRequest));
             return Result.success("登录成功", result);
         } catch (RuntimeException e) {
             return Result.unauthorized(e.getMessage());

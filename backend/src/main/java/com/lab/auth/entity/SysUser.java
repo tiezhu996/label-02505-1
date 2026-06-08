@@ -38,6 +38,9 @@ public class SysUser {
     @TableField(exist = false)
     private List<String> permissions;
 
+    @TableField(exist = false)
+    private List<String> roleNames;
+
     public Long getId() {
         return id;
     }
@@ -124,5 +127,13 @@ public class SysUser {
 
     public void setPermissions(List<String> permissions) {
         this.permissions = permissions;
+    }
+
+    public List<String> getRoleNames() {
+        return roleNames;
+    }
+
+    public void setRoleNames(List<String> roleNames) {
+        this.roleNames = roleNames;
     }
 }
